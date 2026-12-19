@@ -17,10 +17,14 @@
             Object.getOwnPropertyDescriptor(window, 'fetch') ||
             (proto && Object.getOwnPropertyDescriptor(proto, 'fetch'));
           if (desc && desc.get && !desc.set && desc.configurable) {
-            var nativeFetch = window.fetch;
+            var currentFetch = window.fetch.bind(window);
             Object.defineProperty(window, 'fetch', {
-              value: nativeFetch,
-              writable: true,
+              get: function () {
+                return currentFetch;
+              },
+              set: function (fn) {
+                currentFetch = fn;
+              },
               enumerable: true,
               configurable: true,
             });
@@ -34,6 +38,23 @@
                   (ev.message && ev.message.indexOf('Cannot set property fetch') !== -1))
               ) {
                 ev.preventDefault();
+                if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+              }
+            },
+            true
+          );
+          window.addEventListener(
+            'unhandledrejection',
+            function (ev) {
+              var r = ev && ev.reason;
+              var msg = r && (r.message || String(r));
+              var stack = r && r.stack ? String(r.stack) : '';
+              if (
+                (msg && msg.indexOf('Cannot set property fetch') !== -1) ||
+                stack.indexOf('chrome-extension://') !== -1
+              ) {
+                ev.preventDefault();
+                if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
               }
             },
             true
@@ -44,8 +65,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-    <script type="module" crossorigin src="./assets/index-DL53FcXG.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-C5A76DOi.css">
+    <script type="module" crossorigin src="./assets/index-Ddp3jW8I.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BuHM3OmX.css">
   </head>
   <body class="bg-slate-50 dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 antialiased selection:bg-red-600 selection:text-white">
     <div id="root"></div>
